@@ -5,6 +5,7 @@
 ## โครงสร้างโปรเจกต์
 
 - `app/api/sensor/route.js` — API รับค่า `POST /api/sensor` จาก ESP32 (ตรวจ `x-api-key`, บันทึกลง Supabase, ประเมิน Cooldown + Hysteresis และยิง Discord Webhook) และ `GET /api/sensor` สำหรับหน้า Dashboard
+- `app/api/discord/route.js` & `app/api/discord/register/route.js` — Discord Slash Commands (`/temp`, `/status`) สำหรับให้ `ESP32 Temp Bot` ตอบคำสั่งได้ 24 ชม. บน Vercel
 - `app/page.js` & `components/` — หน้า Web Dashboard (การ์ดค่าล่าสุด, เกจวัด, กราฟแนวโน้มย้อนหลัง, ตารางประวัติ, รีเฟรชอัตโนมัติทุก 5 วินาที)
 - `lib/alerting.js` — ลอจิก Hysteresis (`≥ 35.0 °C` เตือนสีแดง / `≤ 33.0 °C` ปกติสีเขียว) + Cooldown
 - `supabase/schema.sql` — คำสั่ง SQL สร้างตาราง `sensor_logs` และ `alert_state`
