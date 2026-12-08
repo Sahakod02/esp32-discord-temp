@@ -34,6 +34,12 @@ on conflict (device_id) do nothing;
 alter table public.sensor_logs enable row level security;
 alter table public.alert_state enable row level security;
 
+-- ให้สิทธิ์ service_role อ่าน/เขียนตารางและ Sequence (จำเป็นสำหรับโปรเจกต์ Supabase รุ่นใหม่)
+grant usage on schema public to service_role;
+grant all privileges on table public.sensor_logs to service_role;
+grant all privileges on table public.alert_state to service_role;
+grant usage, select on all sequences in schema public to service_role;
+
 -- ============================================================================
 -- (ทางเลือกสำหรับระยะที่ 4: เมื่อต้องการเพิ่มปุ่มสั่งควบคุมอุปกรณ์กลับไปที่ ESP32)
 -- create table if not exists public.device_commands (

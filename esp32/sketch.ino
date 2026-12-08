@@ -31,20 +31,21 @@ void connectWiFi() {
   if (WiFi.status() == WL_CONNECTED) return;
 
   Serial.print("Connecting to WiFi");
-  // Channel 6 ช่วยให้เชื่อมต่อ Wokwi-GUEST ได้เร็วขึ้น (หากใช้บอร์ดจริง ให้ลบ , 6 ออก)
-  WiFi.begin(WIFI_SSID, WIFI_PASS, 6);
+  WiFi.mode(WIFI_STA);
+  // หากใช้บน Wokwi-GUEST สามารถใช้ WiFi.begin(WIFI_SSID, WIFI_PASS) ได้โดยตรง
+  WiFi.begin(WIFI_SSID, WIFI_PASS);
 
-  unsigned long startAttempt = millis();
-  while (WiFi.status() != WL_CONNECTED && millis() - startAttempt < 15000) {
-    delay(300);
+  int tries = 0;
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(500);
     Serial.print(".");
+    tries++;
+    if (tries % 20 == 0) {
+      Serial.printf(" (status=%d)\n", WiFi.status());
+    }
   }
 
-  if (WiFi.status() == WL_CONNECTED) {
-    Serial.println("\nWiFi connected! IP: " + WiFi.localIP().toString());
-  } else {
-    Serial.println("\nWiFi connection timeout, retrying soon...");
-  }
+  Serial.println("\nWiFi connected! IP: " + WiFi.localIP().toString());
 }
 
 void sendSensorReading(float temp, float hum) {
