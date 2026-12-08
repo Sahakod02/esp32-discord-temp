@@ -1,0 +1,4 @@
+# Wokwi Library List
+# https://docs.wokwi.com/guides/libraries
+
+DHT sensor library for ESPx
