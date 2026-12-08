@@ -26,9 +26,26 @@ function getOptionValue(interaction, name) {
   return found?.value;
 }
 
+export async function GET() {
+  const config = getConfig();
+  const cleanKey = config.discordPublicKey.trim().replace(/^["']|["']$/g, '');
+  return NextResponse.json(
+    {
+      ok: true,
+      hasPublicKey: Boolean(cleanKey),
+      publicKeyLength: cleanKey.length,
+      publicKeyValidHex: /^[0-9a-fA-F]{64}$/.test(cleanKey),
+      publicKeyPrefix: cleanKey ? cleanKey.slice(0, 6) : '',
+      publicKeySuffix: cleanKey ? cleanKey.slice(-4) : '',
+    },
+    { headers: { 'Cache-Control': 'no-store' } }
+  );
+}
+
 export async function POST(request) {
   const config = getConfig();
   if (!config.discordPublicKey) {
+    console.error('[POST /api/discord] Missing DISCORD_PUBLIC_KEY');
     return NextResponse.json(
       { error: 'Server missing DISCORD_PUBLIC_KEY' },
       { status: 500 }
@@ -37,28 +54,35 @@ export async function POST(request) {
 
   const signature = request.headers.get('x-signature-ed25519') || '';
   const timestamp = request.headers.get('x-signature-timestamp') || '';
-  const rawBody = await request.text();
+  const rawBodyBuf = Buffer.from(await request.arrayBuffer());
 
   const isValid = verifyDiscordSignature({
     publicKeyHex: config.discordPublicKey,
     signatureHex: signature,
     timestamp,
-    rawBody,
+    rawBody: rawBodyBuf,
   });
 
   if (!isValid) {
+    console.warn('[POST /api/discord] Invalid signature', {
+      sigLen: signature.length,
+      hasTimestamp: Boolean(timestamp),
+      bodyLen: rawBodyBuf.length,
+      keyLen: config.discordPublicKey.length,
+    });
     return new NextResponse('Invalid request signature', { status: 401 });
   }
 
   let interaction;
   try {
-    interaction = JSON.parse(rawBody);
+    interaction = JSON.parse(rawBodyBuf.toString('utf8'));
   } catch {
     return NextResponse.json({ error: 'Invalid JSON' }, { status: 400 });
   }
 
   // Type 1: Discord PING verification
   if (interaction.type === 1) {
+    console.info('[POST /api/discord] Verified PING -> PONG');
     return NextResponse.json({ type: 1 });
   }
 
