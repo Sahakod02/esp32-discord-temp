@@ -573,18 +573,32 @@ export default function DashboardClient({ initialData }) {
               </p>
             </div>
 
-            {history.length > 12 && (
-              <button
-                id="toggle-history-rows-btn"
-                type="button"
-                className="btn"
-                onClick={() => setShowAllRows((prev) => !prev)}
-              >
-                {showAllRows
-                  ? 'ย่อรายการ (แสดง 12 ล่าสุด)'
-                  : `ดูทั้งหมด (${history.length} รายการ)`}
-              </button>
-            )}
+            <div className="controls">
+              {!demoMode && activeData?.configured && (
+                <a
+                  id="export-csv-btn"
+                  href={`/api/export?device_id=${encodeURIComponent(deviceId)}`}
+                  download
+                  className="btn"
+                  style={{ textDecoration: 'none' }}
+                >
+                  ดาวน์โหลด CSV ทั้งหมด
+                </a>
+              )}
+
+              {history.length > 12 && (
+                <button
+                  id="toggle-history-rows-btn"
+                  type="button"
+                  className="btn"
+                  onClick={() => setShowAllRows((prev) => !prev)}
+                >
+                  {showAllRows
+                    ? 'ย่อรายการ (แสดง 12 ล่าสุด)'
+                    : `ดูทั้งหมด (${history.length} รายการ)`}
+                </button>
+              )}
+            </div>
           </div>
 
           {recentRows.length === 0 ? (
